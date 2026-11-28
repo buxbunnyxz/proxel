@@ -100,6 +100,9 @@ return [
     'zone_visible' => 'Zone visible',
     'zone_in_service' => 'En service',
     'zone_out_of_service' => 'Hors service',
+    'zone_region_north' => 'Rive nord',
+    'zone_region_south' => 'Rive sud',
+    'zone_region_montreal' => 'Montréal',
 
     // Footer
     'company_name' => 'Proxel',

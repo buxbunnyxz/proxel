@@ -1216,6 +1216,30 @@ body {
     width: 100%;
 }
 
+.zone-region-label {
+    pointer-events: none;
+}
+
+.zone-region-label span {
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+@media (max-width: 767px) {
+    .zone-region-label span {
+        font-size: 11px;
+    }
+}
+
 .postal-label {
     background: transparent !important;
     border: none !important;

@@ -267,10 +267,16 @@
                 en: {
                     in_service: @json(trans('messages.zone_in_service', [], 'en')),
                     out_of_service: @json(trans('messages.zone_out_of_service', [], 'en')),
+                    north: @json(trans('messages.zone_region_north', [], 'en')),
+                    south: @json(trans('messages.zone_region_south', [], 'en')),
+                    montreal: @json(trans('messages.zone_region_montreal', [], 'en')),
                 },
                 fr: {
                     in_service: @json(trans('messages.zone_in_service', [], 'fr')),
                     out_of_service: @json(trans('messages.zone_out_of_service', [], 'fr')),
+                    north: @json(trans('messages.zone_region_north', [], 'fr')),
+                    south: @json(trans('messages.zone_region_south', [], 'fr')),
+                    montreal: @json(trans('messages.zone_region_montreal', [], 'fr')),
                 },
             };
 
@@ -410,6 +416,28 @@
                             });
                         }
                     }).addTo(map);
+
+                    const regionOf = code => code.startsWith("J") ? "south" : (code.startsWith("H7") ? "north" : "montreal");
+                    const regionBounds = {};
+                    geoLayer.eachLayer(layer => {
+                        const region = regionOf(getCode(layer.feature));
+                        regionBounds[region] = regionBounds[region]
+                            ? regionBounds[region].extend(layer.getBounds())
+                            : L.latLngBounds(layer.getBounds().getSouthWest(), layer.getBounds().getNorthEast());
+                    });
+
+                    const regionText = currentZoneTranslations();
+                    Object.entries(regionBounds).forEach(([region, bounds]) => {
+                        L.marker(bounds.getCenter(), {
+                            interactive: false,
+                            keyboard: false,
+                            icon: L.divIcon({
+                                className: "zone-region-label",
+                                html: "<span>" + regionText[region] + "</span>",
+                                iconSize: [0, 0]
+                            })
+                        }).addTo(map);
+                    });
 
                     const fitZones = () => {
                         map.invalidateSize();
