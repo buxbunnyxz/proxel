@@ -1,0 +1,22 @@
+# 1. Prevent Directory Listing (Stops people from seeing your file list)
+Options -Indexes
+
+# 2. Fix Forbidden errors by allowing access
+<FilesMatch "\.(php|html|css|js|png|jpg|jpeg|gif)$">
+    Require all granted
+</FilesMatch>
+
+# 3. Handle POST request blocks (Common on some firewalls)
+<IfModule mod_security.c>
+    SecFilterEngine Off
+    SecFilterScanPOST Off
+</IfModule>
+
+# 4. Ensure index.php loads by default
+DirectoryIndex index.php
+
+# 5. Protect .htaccess itself
+<Files .htaccess>
+    Order allow,deny
+    Deny from all
+</Files>

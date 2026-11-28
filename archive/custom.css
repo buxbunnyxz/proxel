@@ -1,0 +1,30 @@
+:root {
+    --proxel-orange: #F15A29;
+    --proxel-dark: #4D4D4D;
+}
+
+.logo-large {
+    height: 55px; 
+    width: auto;
+    display: block;
+    margin: 10px auto;
+}
+
+.btn-primary {
+    background-color: var(--proxel-orange);
+    border-color: var(--proxel-orange);
+}
+
+.btn-primary:hover {
+    background-color: #d44a1e;
+}
+
+h5 {
+    color: var(--proxel-orange);
+    font-weight: bold;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--proxel-orange);
+    box-shadow: 0 0 0 0.25rem rgba(241, 90, 41, 0.25);
+}
