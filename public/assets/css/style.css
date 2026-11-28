@@ -1222,8 +1222,8 @@ body {
 
 .zone-region-label span {
     color: #0f172a;
-    font-size: 15px;
-    font-weight: 800;
+    font-size: 26px;
+    font-weight: 900;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff;
@@ -1236,7 +1236,7 @@ body {
 
 @media (max-width: 767px) {
     .zone-region-label span {
-        font-size: 11px;
+        font-size: 16px;
     }
 }
 
@@ -1527,4 +1527,188 @@ body {
 .zoom-entry.is-visible {
     opacity: 1;
     transform: scale(1);
+}
+
+/* Hero call-to-action: bigger and flashier */
+.theme-btn.five.hero_cta_btn {
+    position: relative;
+    overflow: hidden;
+    min-width: 280px;
+    height: 76px;
+    min-height: 76px;
+    padding: 0 48px;
+    line-height: 76px !important;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #ff5a1f 0%, #ff2d55 100%);
+    box-shadow: 0 8px 28px rgba(255, 60, 40, 0.55);
+    animation: heroCtaPulse 2s ease-in-out infinite;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.theme-btn.five.hero_cta_btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -80%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    transform: skewX(-20deg);
+    animation: heroCtaShine 3s ease-in-out infinite;
+}
+
+.theme-btn.five.hero_cta_btn::after {
+    content: "\2192";
+    display: inline-block;
+    margin-left: 12px;
+    transition: transform 0.25s ease;
+}
+
+.theme-btn.five.hero_cta_btn:hover {
+    background: linear-gradient(135deg, #ff7a2f 0%, #ff1744 100%);
+    transform: translateY(-4px) scale(1.06);
+    box-shadow: 0 14px 38px rgba(255, 60, 40, 0.75);
+}
+
+.theme-btn.five.hero_cta_btn:hover::after {
+    transform: translateX(6px);
+}
+
+@keyframes heroCtaPulse {
+    0%, 100% { box-shadow: 0 8px 28px rgba(255, 60, 40, 0.55), 0 0 0 0 rgba(255, 90, 31, 0.55); }
+    50% { box-shadow: 0 8px 28px rgba(255, 60, 40, 0.55), 0 0 0 18px rgba(255, 90, 31, 0); }
+}
+
+@keyframes heroCtaShine {
+    0%, 55% { left: -80%; }
+    100% { left: 130%; }
+}
+
+@media (max-width: 767px) {
+    .theme-btn.five.hero_cta_btn {
+        min-width: 230px;
+        height: 64px;
+        min-height: 64px;
+        padding: 0 32px;
+        line-height: 64px !important;
+        font-size: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-btn.five.hero_cta_btn,
+    .theme-btn.five.hero_cta_btn::before {
+        animation: none;
+    }
+}
+
+/* Service request button shown in the fixed (sticky) header, desktop only */
+.sticky_service_btn {
+    display: none;
+}
+
+@media (min-width: 992px) {
+    .fixed-header .get_sticky_header .menu_column {
+        position: relative;
+    }
+
+    .fixed-header .get_sticky_header .sticky_service_btn {
+        display: block;
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 5;
+    }
+
+    .fixed-header .get_sticky_header .sticky_service_btn .theme-btn.five {
+        min-width: 0;
+        height: 44px;
+        min-height: 44px;
+        padding: 0 26px;
+        line-height: 40px !important;
+        font-size: 14px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        border-radius: 50px;
+        color: #e8350f;
+        animation: stickyCtaText 1.6s ease-in-out infinite;
+        background: #fff1ea;
+        border: 2px solid #ff5a1f;
+        box-shadow: 0 2px 8px rgba(255, 90, 31, 0.2);
+    }
+
+    .fixed-header .get_sticky_header .sticky_service_btn .theme-btn.five:hover {
+        color: #fff !important;
+        background: linear-gradient(135deg, #ff5a1f 0%, #ff2d55 100%);
+        border-color: transparent;
+        transform: scale(1.05);
+        animation: none;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+    }
+}
+
+@keyframes stickyCtaText {
+    0%, 100% {
+        color: #e8350f;
+        text-shadow: 0 0 0 rgba(255, 90, 31, 0);
+    }
+    50% {
+        color: #ff1744;
+        text-shadow: 0 0 10px rgba(255, 90, 31, 0.75), 0 0 20px rgba(255, 45, 85, 0.45);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fixed-header .get_sticky_header .sticky_service_btn .theme-btn.five {
+        animation: none;
+    }
+}
+
+/* Mobile: service request button fixed next to the back-to-top button */
+.mobile_service_fab {
+    display: none;
+}
+
+@media (max-width: 991px) {
+    .mobile_service_fab {
+        display: block;
+        position: fixed;
+        right: 106px;
+        bottom: 75px;
+        height: 46px;
+        padding: 0 22px;
+        line-height: 46px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-decoration: none;
+        white-space: nowrap;
+        color: #fff;
+        background: linear-gradient(135deg, #ff5a1f 0%, #ff2d55 100%);
+        box-shadow: 0 6px 18px rgba(255, 60, 40, 0.5);
+        z-index: 10000;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(15px);
+        transition: all 200ms linear;
+    }
+
+    .prgoress_indicator.active-progress + .mobile_service_fab {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 400px) {
+    .mobile_service_fab {
+        padding: 0 16px;
+        font-size: 12px;
+    }
 }

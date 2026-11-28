@@ -97,6 +97,8 @@
                 <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98" />
             </svg>
         </div>
+        <a href="{{ route('service', ['locale' => app()->getLocale()]) }}" class="mobile_service_fab"
+            data-i18n="messages.service_request">{{ __('messages.service_request') }}</a>
     </div>
 
     <script type="text/javascript" src="{{ asset('assets/js/jquery-3.6.0.min.js') }}"></script>

@@ -26,7 +26,7 @@
                     <p class="animated _flipInY" data-i18n="messages.hero_subtitle">
                         {{ __('messages.hero_subtitle') }}</p>
                     <div class="theme_btn_all color_one" style="margin-top: 30px;">
-                        <a href="{{ route('service', ['locale' => app()->getLocale()]) }}" class="theme-btn five"
+                        <a href="{{ route('service', ['locale' => app()->getLocale()]) }}" class="theme-btn five hero_cta_btn"
                             data-i18n="messages.service_request">{{ __('messages.service_request') }}</a>
                     </div>
                 </div>
@@ -418,17 +418,27 @@
                     }).addTo(map);
 
                     const regionOf = code => code.startsWith("J") ? "south" : (code.startsWith("H7") ? "north" : "montreal");
-                    const regionBounds = {};
+                    const regionCenters = {};
                     geoLayer.eachLayer(layer => {
                         const region = regionOf(getCode(layer.feature));
-                        regionBounds[region] = regionBounds[region]
-                            ? regionBounds[region].extend(layer.getBounds())
-                            : L.latLngBounds(layer.getBounds().getSouthWest(), layer.getBounds().getNorthEast());
+                        (regionCenters[region] = regionCenters[region] || []).push(layer.getBounds().getCenter());
+                    });
+
+                    // Anchor each label on the zone closest to the region's mean position,
+                    // so the title always sits inside the shaded area.
+                    const regionAnchors = {};
+                    Object.entries(regionCenters).forEach(([region, centers]) => {
+                        const mean = L.latLng(
+                            centers.reduce((sum, c) => sum + c.lat, 0) / centers.length,
+                            centers.reduce((sum, c) => sum + c.lng, 0) / centers.length
+                        );
+                        regionAnchors[region] = centers.reduce((best, c) =>
+                            mean.distanceTo(c) < mean.distanceTo(best) ? c : best);
                     });
 
                     const regionText = currentZoneTranslations();
-                    Object.entries(regionBounds).forEach(([region, bounds]) => {
-                        L.marker(bounds.getCenter(), {
+                    Object.entries(regionAnchors).forEach(([region, anchor]) => {
+                        L.marker(anchor, {
                             interactive: false,
                             keyboard: false,
                             icon: L.divIcon({

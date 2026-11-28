@@ -66,7 +66,13 @@
                     </div>
                     <div class="col-xl-9 col-lg-10 col-md-12 col-sm-12 header_mid_info">
                         <div class="row">
-                            <div class="col-lg-4 d-none d-lg-block same_column hidden-sm"></div>
+                            <div class="col-lg-4 d-none d-lg-flex align-items-center justify-content-center same_column hidden-sm">
+                                <div class="theme_btn_all color_one header_service_btn">
+                                    <a href="{{ route('service', ['locale' => app()->getLocale()]) }}"
+                                        class="theme-btn five"
+                                        data-i18n="messages.service_request">{{ __('messages.service_request') }}</a>
+                                </div>
+                            </div>
                             <div class="col-6 col-lg-4 same_column">
                                 <div class="mid_content one">
                                     <span class="icon-deadline mid_icon"></span>
@@ -99,6 +105,11 @@
                             <span class="line"></span>
                             <span class="line"></span>
                             <span class="line"></span>
+                        </div>
+                        <div class="sticky_service_btn theme_btn_all color_one">
+                            <a href="{{ route('service', ['locale' => app()->getLocale()]) }}"
+                                class="theme-btn five"
+                                data-i18n="messages.service_request">{{ __('messages.service_request') }}</a>
                         </div>
                         <div class="header_content_collapse">
                             <div class="header_menu_box">
