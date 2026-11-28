@@ -7,7 +7,7 @@
 
 @section('content')
     @php
-        $hasAdvancedFilter = filled($date ?? null) || filled($dispatch ?? null) || filled($payment ?? null);
+        $hasAdvancedFilter = filled($date ?? null) || filled($dispatch ?? null) || filled($payment ?? null) || filled($from ?? null) || filled($to ?? null);
     @endphp
 
     <section class="card requests-card">
@@ -52,6 +52,29 @@
                 </a>
             </div>
         </div>
+
+        <form method="GET" action="{{ route('admin.service_requests') }}" class="date-filter-form">
+            @foreach (['kind' => $kind ?? null, 'dispatch' => $dispatch ?? null, 'payment' => $payment ?? null, 'date' => $date ?? null] as $name => $value)
+                @if (filled($value))
+                    <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                @endif
+            @endforeach
+
+            <label class="date-filter-field">
+                <span>From</span>
+                <input type="date" name="from" value="{{ $from ?? '' }}">
+            </label>
+            <label class="date-filter-field">
+                <span>To</span>
+                <input type="date" name="to" value="{{ $to ?? '' }}">
+            </label>
+            <button type="submit" class="date-filter-btn">
+                <i class="bi bi-funnel-fill"></i> Filter
+            </button>
+            @if (filled($from ?? null) || filled($to ?? null))
+                <a class="date-filter-btn is-clear" href="{{ route('admin.service_requests', array_filter(['kind' => $kind ?? null, 'dispatch' => $dispatch ?? null, 'payment' => $payment ?? null, 'date' => $date ?? null])) }}"><i class="bi bi-x-circle-fill"></i> Clear dates</a>
+            @endif
+        </form>
 
         <div class="requests-toolbar">
             <label class="request-search">
@@ -284,6 +307,77 @@
 
 @push('styles')
     <style>
+        .date-filter-form {
+            align-items: flex-end;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 0 0 14px;
+        }
+
+        .date-filter-field {
+            color: var(--t-base);
+            display: grid;
+            font-size: 12px;
+            font-weight: 700;
+            gap: 4px;
+        }
+
+        .date-filter-field input {
+            background: var(--bg-muted);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--t-base);
+            color-scheme: light;
+            font: inherit;
+            font-weight: 500;
+            height: 42px;
+            outline: 0;
+            padding: 0 12px;
+        }
+
+        [data-theme="dark"] .date-filter-field input {
+            color-scheme: dark;
+        }
+
+        .date-filter-field input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-ring);
+        }
+
+        .date-filter-btn {
+            align-items: center;
+            background: var(--primary);
+            border: 0;
+            border-radius: 12px;
+            color: #fff;
+            cursor: pointer;
+            display: inline-flex;
+            font-size: 13px;
+            font-weight: 800;
+            gap: 8px;
+            height: 42px;
+            padding: 0 20px;
+            transition: background-color 160ms ease;
+        }
+
+        .date-filter-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        a.date-filter-btn {
+            text-decoration: none;
+        }
+
+        .date-filter-btn.is-clear {
+            background: #475569;
+        }
+
+        .date-filter-btn.is-clear:hover {
+            background: #334155;
+        }
+
         .requests-card {
             display: block;
         }

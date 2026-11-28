@@ -23,6 +23,7 @@ return [
     'appliance_info' => 'Appliance Information:',
     'personal_info' => 'Personal Information:',
     'upload_media' => 'Upload Media:',
+    'warranty_call_message' => 'Please call the appliance distributor or your store.',
 
     'prev' => 'back',
     'change_request_type' => 'Back',

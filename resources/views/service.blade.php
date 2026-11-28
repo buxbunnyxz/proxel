@@ -172,7 +172,7 @@
                                                 <option value="" selected disabled
                                                     data-i18n="service.placeholders.type">
                                                     {{ __('service.placeholders.type') }}</option>
-                                                @foreach (trans('service.types') as $type)
+                                                @foreach ($applianceTypes ?? [] as $type)
                                                     <option value="{{ $type }}">{{ $type }}</option>
                                                 @endforeach
                                                 <option value="Other" data-i18n="service.other">
@@ -236,9 +236,14 @@
                                                 data-i18n="service.validation.warranty_until_required">
                                                 {{ __('service.validation.warranty_until_required') }}</div>
                                         </div>
+                                        <div class="col-md-6 d-none" id="warrantyCallMsg">
+                                            <div class="alert alert-warning mb-0" role="alert">
+                                                <i class="bi bi-telephone-fill me-2" aria-hidden="true"></i>{{ __('service.warranty_call_message') }}
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    <div class="row g-4 mb-4">
+                                    <div class="row g-4 mb-4" id="problemDescRow">
                                         <div class="col-12">
                                             <textarea class="form-control" id="problemDesc" name="problem_desc"
                                                 placeholder="{{ __('service.placeholders.problem_desc') }}" data-i18n="service.placeholders.problem_desc"
@@ -256,7 +261,7 @@
                                             <span
                                                 data-i18n="service.change_request_type">{{ __('service.change_request_type') }}</span>
                                         </button>
-                                        <button type="button" class="btn btn-navigation btn-next" onclick="nextStep(2)">
+                                        <button type="button" class="btn btn-navigation btn-next" id="step2NextBtn" onclick="nextStep(2)">
                                             <span data-i18n="service.next">{{ __('service.next') }}</span>
                                             <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
                                         </button>
@@ -363,8 +368,10 @@
                                         <div class="col-12">
                                             <label class="file-upload-label"
                                                 data-i18n="service.placeholders.upload_media">{{ __('service.placeholders.upload_media') }}</label>
-                                            <input type="file" class="form-control" id="mediaUpload" name="media[]"
-                                                accept="image/*,video/*" multiple>
+                                            <div id="mediaUploads">
+                                                <input type="file" class="form-control media-upload-input" id="mediaUpload"
+                                                    name="media[]" accept="image/*,video/*" multiple>
+                                            </div>
                                             <small class="text-muted mt-2 d-block"
                                                 data-i18n="service.placeholders.supported_formats">{{ __('service.placeholders.supported_formats') }}</small>
                                         </div>
@@ -546,6 +553,7 @@
         }
 
         function nextStep(step) {
+            if (step === 2 && document.getElementById('warrantyYes')?.checked) return;
             if (validateStep(step)) {
                 const from = document.getElementById('step' + step);
                 const to = document.getElementById('step' + (step + 1));
@@ -646,22 +654,61 @@
             const warrantyRadios = document.querySelectorAll('input[name="warranty_under"]');
             const warrantyWrap = document.getElementById('warrantyUntilWrap');
             const warrantyUntil = document.getElementById('warrantyUntil');
+            const warrantyCallMsg = document.getElementById('warrantyCallMsg');
+            const step2NextBtn = document.getElementById('step2NextBtn');
             const toggleWarrantyDate = function() {
                 const checked = document.querySelector('input[name="warranty_under"]:checked');
-                const showDate = checked && checked.value === '1';
-                warrantyWrap?.classList.toggle('d-none', !showDate);
+                const underWarranty = Boolean(checked && checked.value === '1');
+                // Under warranty: no date field, show the "call the distributor" message and block "Next".
+                warrantyWrap?.classList.add('d-none');
+                warrantyCallMsg?.classList.toggle('d-none', !underWarranty);
+                if (step2NextBtn) step2NextBtn.disabled = underWarranty;
+                const problemRow = document.getElementById('problemDescRow');
+                const problemDesc = document.getElementById('problemDesc');
+                problemRow?.classList.toggle('d-none', underWarranty);
+                if (problemDesc) {
+                    problemDesc.required = !underWarranty;
+                    problemDesc.classList.remove('is-invalid');
+                }
                 if (warrantyUntil) {
-                    warrantyUntil.required = showDate;
-                    if (!showDate) {
-                        warrantyUntil.value = '';
-                        warrantyUntil.classList.remove('is-invalid');
-                    }
+                    warrantyUntil.required = false;
+                    warrantyUntil.value = '';
+                    warrantyUntil.classList.remove('is-invalid');
                 }
             };
 
             warrantyRadios.forEach(radio => radio.addEventListener('change', toggleWarrantyDate));
             toggleWarrantyDate();
         });
+
+        // Media: once a file is chosen, offer another upload field to add more.
+        (function() {
+            const container = document.getElementById('mediaUploads');
+            if (!container) return;
+            const MAX_FIELDS = 10;
+
+            container.addEventListener('change', function(e) {
+                const input = e.target;
+                if (!input.classList.contains('media-upload-input')) return;
+
+                const fields = container.querySelectorAll('.media-upload-input');
+                const isLast = fields[fields.length - 1] === input;
+
+                if (!input.files.length && !isLast) {
+                    input.remove(); // cleared an earlier field: drop it
+                    return;
+                }
+                if (input.files.length && isLast && fields.length < MAX_FIELDS) {
+                    const next = document.createElement('input');
+                    next.type = 'file';
+                    next.className = 'form-control media-upload-input mt-2';
+                    next.name = 'media[]';
+                    next.accept = 'image/*,video/*';
+                    next.multiple = true;
+                    container.appendChild(next);
+                }
+            });
+        })();
 
         const wizardForm = document.getElementById('wizardForm');
         if (wizardForm) {

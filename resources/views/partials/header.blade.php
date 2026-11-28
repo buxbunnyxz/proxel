@@ -106,11 +106,13 @@
                             <span class="line"></span>
                             <span class="line"></span>
                         </div>
-                        <div class="sticky_service_btn theme_btn_all color_one">
-                            <a href="{{ route('service', ['locale' => app()->getLocale()]) }}"
-                                class="theme-btn five"
-                                data-i18n="messages.service_request">{{ __('messages.service_request') }}</a>
-                        </div>
+                        @unless (request()->routeIs('service'))
+                            <div class="sticky_service_btn theme_btn_all color_one">
+                                <a href="{{ route('service', ['locale' => app()->getLocale()]) }}"
+                                    class="theme-btn five"
+                                    data-i18n="messages.service_request">{{ __('messages.service_request') }}</a>
+                            </div>
+                        @endunless
                         <div class="header_content_collapse">
                             <div class="header_menu_box">
                                 <div class="navigation_menu">

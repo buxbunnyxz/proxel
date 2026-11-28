@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ApplianceTypeController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CommercialRequestController;
 use App\Http\Controllers\Admin\UserController;
@@ -120,6 +121,16 @@ Route::resource('/admin/brands', BrandController::class)
     ->names('admin.brands')
     ->middleware('auth');
 
+Route::post('/admin/appliance-types/bulk-delete', [ApplianceTypeController::class, 'bulkDestroy'])
+    ->name('admin.appliance_types.bulk_destroy')
+    ->middleware('auth');
+
+Route::resource('/admin/appliance-types', ApplianceTypeController::class)
+    ->except('show')
+    ->parameters(['appliance-types' => 'applianceType'])
+    ->names('admin.appliance_types')
+    ->middleware('auth');
+
 foreach (
     [
         'forgot-password',
@@ -143,9 +154,21 @@ Route::get('/admin/service-requests', function () {
     $dispatch = request('dispatch');
     $payment = request('payment');
 
+    // Date range (YYYY-MM-DD); ignore anything that is not a valid date.
+    $parseDate = function ($value) {
+        return is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) && strtotime($value) !== false ? $value : null;
+    };
+    $from = $parseDate(request('from'));
+    $to = $parseDate(request('to'));
+    if ($from && $to && $from > $to) {
+        [$from, $to] = [$to, $from];
+    }
+
     $requests = \App\Models\ServiceRequest::query()
         ->when(in_array($kind, ['residential', 'commercial'], true), fn($query) => $query->where('request_kind', $kind))
         ->when($date === 'today', fn($query) => $query->whereDate('sent_at', today()))
+        ->when($from, fn($query) => $query->whereDate('sent_at', '>=', $from))
+        ->when($to, fn($query) => $query->whereDate('sent_at', '<=', $to))
         ->when($dispatch === 'assigned', fn($query) => $query->whereNotNull('dispatch')->where('dispatch', '!=', ''))
         ->when($dispatch === 'unassigned', function ($query) {
             $query->where(function ($query) {
@@ -166,7 +189,7 @@ Route::get('/admin/service-requests', function () {
         ->get()
         ->keyBy('id');
 
-    return view('admin.service_requests', compact('requests', 'kind', 'date', 'dispatch', 'payment', 'dispatchUsers'));
+    return view('admin.service_requests', compact('requests', 'kind', 'date', 'dispatch', 'payment', 'from', 'to', 'dispatchUsers'));
 })->name('admin.service_requests')->middleware('auth');
 
 Route::get('/admin/commercial-requests', [CommercialRequestController::class, 'index'])
@@ -294,7 +317,16 @@ Route::prefix('{locale}')
                 ->groupBy('type')
                 ->map(fn($brands) => $brands->pluck('name')->values());
 
+            $applianceTypes = \App\Models\ApplianceType::query()
+                ->where('status', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get()
+                ->map(fn($type) => $type->nameFor(app()->getLocale()))
+                ->values();
+
             return view('service', [
+                'applianceTypes' => $applianceTypes,
                 'residentialBrands' => $brandsByType->get('residential', collect())->values(),
                 'commercialBrands' => $brandsByType->get('commercial', collect())->values(),
             ]);

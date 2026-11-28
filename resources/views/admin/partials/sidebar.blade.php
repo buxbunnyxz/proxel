@@ -56,6 +56,16 @@
             </svg>
             <span>Brands</span>
         </a>
+        <a class="nav-link {{ request()->routeIs('admin.appliance_types.*') ? 'is-active' : '' }}"
+            href="{{ route('admin.appliance_types.index') }}">
+            <svg viewBox="0 0 24 24">
+                <rect x="4" y="3" width="16" height="18" rx="2" />
+                <path d="M4 10h16" />
+                <circle cx="9" cy="6.5" r=".8" />
+                <circle cx="12" cy="15.5" r="2.5" />
+            </svg>
+            <span>Appliance types</span>
+        </a>
     </nav>
 
     <div class="sidebar-footer">

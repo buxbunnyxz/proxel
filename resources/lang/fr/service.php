@@ -23,6 +23,7 @@ return [
     'appliance_info' => 'Informations sur l\'appareil :',
     'personal_info' => 'Informations personnelles :',
     'upload_media' => 'Télécharger des médias :',
+    'warranty_call_message' => 'Appelez le distributeur de l\'appareil ou votre magasin.',
 
     'prev' => 'retour',
     'change_request_type' => 'Retour',
